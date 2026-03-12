@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Margin — Economics in the Wild</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#f8f6f1;
+  --surface:#ffffff;
+  --border:#e6e0d6;
+  --ink:#18160f;
+  --ink-2:#5a5449;
+  --ink-3:#a8a099;
+  --red:#c23b2a;
+  --red-bg:#faf0ee;
+  --teal:#1e6b6b;
+  --teal-bg:#edf4f4;
+  --amber:#8c6a1a;
+  --serif:'Playfair Display',Georgia,serif;
+  --sans:'DM Sans',sans-serif;
+  --mono:'DM Mono',monospace;
+  --t:cubic-bezier(.25,.46,.45,.94);
+}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;cursor:none;overflow-x:hidden;}
+
+/* ─── CURSOR ─── */
+#c{position:fixed;width:8px;height:8px;background:var(--ink);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:transform .14s var(--t),background .18s;}
+#cr{position:fixed;width:28px;height:28px;border:1px solid rgba(24,22,15,.2);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:width .28s,height .28s,border-color .28s;}
+body.h #c{transform:translate(-50%,-50%) scale(2);background:var(--red);}
+body.h #cr{width:44px;height:44px;border-color:rgba(194,59,42,.28);}
+
+/* ─── READING PROGRESS ─── */
+#rp{position:fixed;top:0;left:0;height:2px;background:var(--red);z-index:1000;width:0;transition:width .08s linear;}
+
+/* ─── NAV ─── */
+nav{position:fixed;top:0;left:0;right:0;z-index:900;background:rgba(248,246,241,.95);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);transition:box-shadow .3s;}
+nav.s{box-shadow:0 1px 20px rgba(0,0,0,.06);}
+.nw{max-width:1160px;margin:0 auto;padding:0 2.5rem;height:60px;display:flex;align-items:center;justify-content:space-between;}
+.nlogo{font-family:var(--serif);font-size:1.2rem;font-weight:700;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:.45rem;}
+.nlogo-bar{width:3px;height:1.1rem;background:var(--red);border-radius:1px;flex-shrink:0;}
+.nlinks{display:flex;list-style:none;align-items:center;gap:.2rem;}
+.nlinks a{font-size:.72rem;font-weight:400;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-2);text-decoration:none;padding:.4rem .9rem;border-radius:2px;transition:color .18s,background .18s;}
+.nlinks a:hover{color:var(--ink);background:var(--border);}
+.nsub{background:var(--ink)!important;color:var(--bg)!important;border-radius:2px;padding:.45rem 1.1rem!important;}
+.nsub:hover{background:var(--red)!important;color:#fff!important;}
+
+/* ─── HERO ─── */
+.hero{padding-top:60px;position:relative;overflow:hidden;min-height:100vh;display:flex;align-items:center;}
+/* Subtle ruled paper lines */
+.hero::after{content:'';position:absolute;inset:0;background-image:repeating-linear-gradient(transparent,transparent 39px,var(--border) 39px,var(--border) 40px);opacity:.25;pointer-events:none;}
+.hw{max-width:1160px;margin:0 auto;padding:5rem 2.5rem;width:100%;display:grid;grid-template-columns:1fr 360px;gap:5rem;align-items:center;position:relative;z-index:1;}
+
+.h-label{font-family:var(--mono);font-size:.65rem;letter-spacing:.22em;text-transform:uppercase;color:var(--red);margin-bottom:1.5rem;display:flex;align-items:center;gap:.6rem;opacity:0;animation:up .7s var(--t) .1s both;}
+.h-label::before{content:'';width:16px;height:1px;background:var(--red);}
+h1{font-family:var(--serif);font-size:clamp(3.2rem,5.5vw,5.8rem);font-weight:900;line-height:1.04;letter-spacing:-.025em;margin-bottom:1.4rem;opacity:0;animation:up .8s var(--t) .2s both;}
+h1 em{font-style:italic;font-weight:400;color:var(--red);}
+.h-sub{font-size:.95rem;font-weight:300;color:var(--ink-2);line-height:1.85;max-width:500px;margin-bottom:2.4rem;opacity:0;animation:up .8s var(--t) .32s both;}
+.h-actions{display:flex;gap:1.2rem;align-items:center;opacity:0;animation:up .8s var(--t) .44s both;}
+
+.btn{display:inline-flex;align-items:center;gap:.5rem;font-family:var(--mono);font-size:.7rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;padding:.82rem 1.6rem;border-radius:2px;cursor:none;position:relative;overflow:hidden;transition:transform .15s;}
+.btn-dark{color:var(--bg);background:var(--ink);border:1.5px solid var(--ink);}
+.btn-dark::before{content:'';position:absolute;inset:0;background:var(--red);transform:translateX(-101%);transition:transform .33s var(--t);}
+.btn-dark:hover::before{transform:translateX(0);}
+.btn-dark span,.btn-dark .a{position:relative;z-index:1;}
+.btn-dark .a{transition:transform .28s;}
+.btn-dark:hover .a{transform:translateX(4px);}
+.btn-ghost{font-family:var(--mono);font-size:.7rem;font-weight:400;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);text-decoration:none;border-bottom:1px solid var(--ink-3);padding-bottom:1px;transition:color .18s,border-color .18s;}
+.btn-ghost:hover{color:var(--ink);border-color:var(--ink);}
+
+/* Hero aside */
+.h-aside{opacity:0;animation:fl .8s var(--t) .38s both;}
+.h-card{background:var(--surface);border:1px solid var(--border);padding:1.8rem;position:relative;}
+.h-card::before{content:'LATEST';position:absolute;top:-1px;left:1.8rem;font-family:var(--mono);font-size:.58rem;letter-spacing:.18em;background:var(--red);color:#fff;padding:.2rem .55rem;}
+.h-card h3{font-family:var(--serif);font-size:1.3rem;font-weight:700;line-height:1.28;margin-top:.8rem;margin-bottom:.65rem;}
+.h-card p{font-size:.82rem;color:var(--ink-2);line-height:1.72;margin-bottom:1.4rem;}
+.h-form{display:flex;flex-direction:column;gap:.55rem;}
+.h-form input{padding:.75rem .9rem;border:1px solid var(--border);font-family:var(--sans);font-size:.83rem;font-weight:300;color:var(--ink);background:var(--bg);outline:none;border-radius:2px;transition:border-color .18s;}
+.h-form input:focus{border-color:var(--ink);}
+.h-form input::placeholder{color:var(--ink-3);}
+.h-form button{padding:.75rem;background:var(--ink);color:var(--bg);border:none;font-family:var(--mono);font-size:.65rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase;cursor:none;border-radius:2px;transition:background .18s;}
+.h-form button:hover{background:var(--red);}
+.h-card-foot{font-family:var(--mono);font-size:.6rem;color:var(--ink-3);margin-top:.8rem;letter-spacing:.04em;}
+
+/* ─── TAPE ─── */
+.tape{background:var(--ink);overflow:hidden;white-space:nowrap;}
+.tape-inner{display:inline-flex;animation:scroll 22s linear infinite;padding:.65rem 0;}
+.ti{font-family:var(--mono);font-size:.63rem;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.38);padding:0 1.8rem;display:flex;align-items:center;gap:.45rem;}
+.td{width:3px;height:3px;background:var(--red);border-radius:50%;flex-shrink:0;}
+@keyframes scroll{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+
+/* ─── LAYOUT ─── */
+.wrap{max-width:1160px;margin:0 auto;padding:0 2.5rem;}
+section{padding:5rem 0;}
+.sh{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:2.6rem;padding-bottom:1rem;border-bottom:1.5px solid var(--ink);gap:1rem;}
+.sk{font-family:var(--mono);font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--red);margin-bottom:.3rem;}
+.st{font-family:var(--serif);font-size:1.65rem;font-weight:700;}
+.sl{font-family:var(--mono);font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2);text-decoration:none;display:flex;align-items:center;gap:.35rem;margin-bottom:.1rem;white-space:nowrap;transition:color .18s;}
+.sl:hover{color:var(--ink);}
+.sl .la{transition:transform .22s;}
+.sl:hover .la{transform:translateX(3px);}
+
+/* ─── FEATURE GRID ─── */
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);border:1px solid var(--border);}
+.ac{background:var(--surface);padding:2rem;cursor:none;position:relative;overflow:hidden;transition:background .22s;}
+.ac::after{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--red);transform:scaleY(0);transform-origin:bottom;transition:transform .38s var(--t);}
+.ac:hover{background:var(--bg);}
+.ac:hover::after{transform:scaleY(1);}
+.ac.big{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:3rem;padding:2.4rem;align-items:start;}
+.anum{position:absolute;bottom:1.5rem;right:1.8rem;font-family:var(--serif);font-size:4rem;font-weight:900;color:var(--border);line-height:1;pointer-events:none;font-style:italic;transition:color .22s;}
+.ac:hover .anum{color:var(--border);}
+.atag{font-family:var(--mono);font-size:.58rem;letter-spacing:.15em;text-transform:uppercase;display:block;margin-bottom:.8rem;}
+.red{color:var(--red);}
+.teal{color:var(--teal);}
+.amber{color:var(--amber);}
+.atitle{font-family:var(--serif);font-size:1.38rem;font-weight:700;line-height:1.22;margin-bottom:.7rem;transition:color .2s;letter-spacing:-.01em;}
+.ac.big .atitle{font-size:2rem;line-height:1.15;}
+.ac:hover .atitle{color:var(--red);}
+.aexc{font-size:.84rem;color:var(--ink-2);line-height:1.75;margin-bottom:1.1rem;}
+.ameta{display:flex;align-items:center;gap:.6rem;font-family:var(--mono);font-size:.6rem;color:var(--ink-3);}
+.ameta .dot{width:3px;height:3px;background:currentColor;border-radius:50%;}
+.ameta .rt{color:var(--ink-2);}
+
+/* mini chart */
+.mini-chart{display:flex;align-items:flex-end;gap:4px;height:90px;padding:.8rem;background:var(--bg);margin-bottom:.8rem;}
+.mb{flex:1;background:var(--border);border-radius:1px 1px 0 0;transition:background .28s;}
+.mb.hi{background:rgba(194,59,42,.3);}
+.ac:hover .mb{background:var(--ink-3);}
+.ac:hover .mb.hi{background:var(--red);}
+.chart-cap{font-family:var(--mono);font-size:.62rem;color:var(--ink-2);line-height:1.5;}
+
+/* ─── FILTER & LIST ─── */
+.frow{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:2rem;}
+.fb{font-family:var(--mono);font-size:.62rem;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-2);background:none;border:1px solid var(--border);padding:.42rem .9rem;border-radius:100px;cursor:none;transition:all .18s;}
+.fb:hover{border-color:var(--ink-3);color:var(--ink);}
+.fb.on{background:var(--ink);color:var(--bg);border-color:var(--ink);}
+
+.alist{display:flex;flex-direction:column;}
+.li{display:grid;grid-template-columns:40px 1fr 64px;gap:1.4rem;align-items:start;padding:1.7rem 0;border-bottom:1px solid var(--border);cursor:none;position:relative;}
+.li:last-child{border-bottom:none;}
+.li::before{content:'';position:absolute;left:-2.5rem;right:-2.5rem;top:0;bottom:0;background:var(--surface);opacity:0;transition:opacity .18s;z-index:-1;}
+.li:hover::before{opacity:1;}
+.ln{font-family:var(--serif);font-size:1.5rem;font-weight:900;font-style:italic;color:var(--border);line-height:1;padding-top:.1rem;transition:color .22s;}
+.li:hover .ln{color:var(--red);}
+.ltag{font-family:var(--mono);font-size:.57rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);margin-bottom:.35rem;}
+.ltitle{font-family:var(--serif);font-size:1.15rem;font-weight:700;line-height:1.28;margin-bottom:.38rem;transition:color .18s;}
+.li:hover .ltitle{color:var(--red);}
+.lexc{font-size:.8rem;color:var(--ink-2);line-height:1.65;}
+.ldate{font-family:var(--mono);font-size:.58rem;color:var(--ink-3);text-align:right;padding-top:.18rem;line-height:1.5;}
+
+/* ─── QUOTE BAND ─── */
+.qband{background:var(--ink);padding:5rem 0;position:relative;overflow:hidden;}
+.qband::before{content:'\201C';position:absolute;top:-2rem;left:2rem;font-family:var(--serif);font-size:16rem;color:rgba(255,255,255,.022);line-height:1;pointer-events:none;}
+.qi{max-width:700px;margin:0 auto;padding:0 2.5rem;text-align:center;}
+.qtext{font-family:var(--serif);font-size:clamp(1.55rem,3vw,2.3rem);font-weight:400;font-style:italic;color:#fff;line-height:1.5;margin-bottom:1.6rem;opacity:0;transform:translateY(14px);transition:opacity .75s,transform .75s;}
+.qtext.v{opacity:1;transform:translateY(0);}
+.qattr{font-family:var(--mono);font-size:.62rem;letter-spacing:.15em;text-transform:uppercase;color:rgba(255,255,255,.3);}
+.qattr span{color:var(--red);}
+
+/* ─── ABOUT ─── */
+.about{background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:5rem 0;}
+.abt-grid{display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center;}
+.abt-label{font-family:var(--mono);font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--red);margin-bottom:.9rem;}
+.abt-h{font-family:var(--serif);font-size:clamp(1.9rem,3.5vw,2.8rem);font-weight:700;line-height:1.18;margin-bottom:1.1rem;letter-spacing:-.02em;}
+.abt-h em{font-style:italic;font-weight:400;}
+.abt-body p{font-size:.9rem;color:var(--ink-2);line-height:1.82;margin-bottom:.95rem;}
+.abt-body p:last-child{margin-bottom:0;}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);border:1px solid var(--border);margin-bottom:1.4rem;}
+.sc{background:var(--bg);padding:1.5rem;text-align:center;}
+.sn{font-family:var(--serif);font-size:2.6rem;font-weight:900;line-height:1;margin-bottom:.2rem;font-style:italic;}
+.sl2{font-family:var(--mono);font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);}
+.abt-quote{font-family:var(--serif);font-style:italic;font-size:.95rem;line-height:1.7;color:var(--ink-2);padding:1.1rem 1.3rem;border-left:2px solid var(--red);background:var(--bg);}
+
+/* ─── NEWSLETTER ─── */
+.nl{padding:5.5rem 0;}
+.nli{max-width:600px;margin:0 auto;padding:0 2.5rem;text-align:center;}
+.nli .sk{display:block;margin-bottom:.9rem;}
+.nli h2{font-family:var(--serif);font-size:clamp(2rem,3.8vw,2.9rem);font-weight:700;line-height:1.18;margin-bottom:.9rem;letter-spacing:-.02em;}
+.nli h2 em{font-style:italic;font-weight:400;color:var(--red);}
+.nli p{font-size:.88rem;color:var(--ink-2);line-height:1.8;margin-bottom:2rem;}
+.nlrow{display:flex;border:1.5px solid var(--ink-3);border-radius:2px;overflow:hidden;max-width:420px;margin:0 auto 1rem;}
+.nlrow input{flex:1;padding:.9rem 1.1rem;border:none;font-family:var(--sans);font-size:.83rem;font-weight:300;color:var(--ink);background:var(--surface);outline:none;}
+.nlrow input::placeholder{color:var(--ink-3);}
+.nlrow button{padding:.9rem 1.3rem;background:var(--ink);color:var(--bg);border:none;font-family:var(--mono);font-size:.62rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;cursor:none;transition:background .18s;white-space:nowrap;}
+.nlrow button:hover{background:var(--red);}
+.nl-note{font-family:var(--mono);font-size:.6rem;color:var(--ink-3);letter-spacing:.04em;}
+
+/* ─── FOOTER ─── */
+footer{background:var(--ink);padding:4rem 0 2rem;}
+.ftt{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:2.5rem;padding-bottom:2.6rem;border-bottom:1px solid rgba(255,255,255,.07);margin-bottom:1.7rem;}
+.fb-brand .logo{font-family:var(--serif);font-size:1.2rem;font-weight:700;color:#fff;margin-bottom:.7rem;display:flex;align-items:center;gap:.4rem;}
+.fb-brand .logo-bar{width:3px;height:1rem;background:var(--red);}
+.fb-brand p{font-size:.77rem;color:rgba(255,255,255,.3);line-height:1.65;}
+.fc h4{font-family:var(--mono);font-size:.58rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.22);margin-bottom:.95rem;}
+.fc ul{list-style:none;display:flex;flex-direction:column;gap:.58rem;}
+.fc a{font-size:.77rem;color:rgba(255,255,255,.4);text-decoration:none;transition:color .18s;}
+.fc a:hover{color:#fff;}
+.fb-bot{display:flex;justify-content:space-between;align-items:center;}
+.fb-bot p{font-family:var(--mono);font-size:.62rem;color:rgba(255,255,255,.18);}
+.fb-bot a{color:var(--red);text-decoration:none;}
+
+/* ─── MODAL ─── */
+.ov{position:fixed;inset:0;background:rgba(24,22,15,.52);backdrop-filter:blur(10px);z-index:800;opacity:0;pointer-events:none;transition:opacity .32s;}
+.ov.open{opacity:1;pointer-events:all;}
+.modal{position:fixed;top:50%;left:50%;transform:translate(-50%,-47%) scale(.97);background:var(--surface);width:min(700px,92vw);max-height:84vh;overflow-y:auto;z-index:801;opacity:0;pointer-events:none;transition:opacity .32s,transform .32s var(--t);}
+.modal.open{opacity:1;pointer-events:all;transform:translate(-50%,-50%) scale(1);}
+.mh{padding:2.4rem 2.4rem 1.5rem;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--surface);z-index:1;}
+.mx{position:absolute;top:1.2rem;right:1.2rem;width:30px;height:30px;border:1px solid var(--border);background:none;cursor:none;display:flex;align-items:center;justify-content:center;font-size:.82rem;color:var(--ink-2);transition:all .18s;}
+.mx:hover{border-color:var(--ink);color:var(--ink);}
+.mtag{font-family:var(--mono);font-size:.58rem;letter-spacing:.15em;text-transform:uppercase;color:var(--red);margin-bottom:.7rem;}
+.mtitle{font-family:var(--serif);font-size:1.8rem;font-weight:700;line-height:1.18;margin-bottom:.8rem;letter-spacing:-.015em;}
+.mmeta{display:flex;gap:.65rem;font-family:var(--mono);font-size:.6rem;color:var(--ink-3);}
+.mb2{padding:1.9rem 2.4rem 2.4rem;font-family:var(--serif);font-size:1.06rem;line-height:1.9;color:var(--ink);}
+.mb2 p{margin-bottom:1.35rem;font-weight:400;}
+.mb2 p:last-child{margin-bottom:0;}
+.mb2 strong{font-weight:700;}
+.mb2 em{font-style:italic;color:var(--ink-2);}
+.mb2 .pull{background:var(--bg);border-left:2px solid var(--red);padding:1rem 1.2rem;margin:1.4rem 0;font-style:italic;font-size:1rem;color:var(--ink-2);line-height:1.65;}
+
+/* ─── ANIM ─── */
+@keyframes up{from{opacity:0;transform:translateY(22px);}to{opacity:1;transform:translateY(0);}}
+@keyframes fl{from{opacity:0;transform:translateX(22px);}to{opacity:1;transform:translateX(0);}}
+.rv{opacity:0;transform:translateY(18px);transition:opacity .65s var(--t),transform .65s var(--t);}
+.rv.v{opacity:1;transform:translateY(0);}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:860px){
+  .hw{grid-template-columns:1fr;gap:2rem;}
+  .h-aside{display:none;}
+  .ac.big{grid-column:1;display:block;}
+  .fg{grid-template-columns:1fr;}
+  .abt-grid{grid-template-columns:1fr;gap:2.5rem;}
+  .stat-grid{grid-template-columns:1fr 1fr;}
+  .ftt{grid-template-columns:1fr 1fr;gap:2rem;}
+  .li{grid-template-columns:34px 1fr;}
+  .ldate{display:none;}
+  nav .nlinks li:not(:last-child){display:none;}
+  body{cursor:auto;}
+  #c,#cr{display:none;}
+}
+</style>
+</head>
+<body>
+
+<div id="c"></div>
+<div id="cr"></div>
+<div id="rp"></div>
+
+<!-- ─── NAV ─── -->
+<nav id="nav">
+  <div class="nw">
+    <a href="#" class="nlogo"><div class="nlogo-bar"></div>The Margin</a>
+    <ul class="nlinks">
+      <li><a href="#latest">Issues</a></li>
+      <li><a href="#archive">Archive</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#newsletter" class="nsub">Subscribe</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ─── HERO ─── -->
+<section class="hero">
+  <div class="hw">
+    <div>
+      <p class="h-label">Weekly Economics · Everyday World</p>
+      <h1>Economics<br>lives in the<br><em>margins</em></h1>
+      <p class="h-sub">Every week, one big idea from economics applied to the world outside the textbook — your rent, your coffee, your commute, your government. Written for curious people who never studied economics, and those who wish they remembered more of it.</p>
+      <div class="h-actions">
+        <a href="#latest" class="btn btn-dark"><span>Read latest issue</span><span class="a">→</span></a>
+        <a href="#about" class="btn-ghost">What is this?</a>
+      </div>
+    </div>
+    <div class="h-aside">
+      <div class="h-card">
+        <h3>Why Your Rent Goes Up Even When No One's Moving In</h3>
+        <p>Supply curves, zoning laws, and the landlord logic that keeps housing markets broken. Issue No. 01.</p>
+        <div class="h-form">
+          <input type="email" placeholder="your@email.com" id="e0">
+          <button onclick="sub('e0',this)">Get this issue free</button>
+        </div>
+        <p class="h-card-foot">Free · Weekly · No spam</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── TAPE ─── -->
+<div class="tape">
+  <div class="tape-inner">
+    <span class="ti"><span class="td"></span>Supply & Demand</span>
+    <span class="ti"><span class="td"></span>Labour Markets</span>
+    <span class="ti"><span class="td"></span>Monetary Policy</span>
+    <span class="ti"><span class="td"></span>Behavioural Economics</span>
+    <span class="ti"><span class="td"></span>Housing Markets</span>
+    <span class="ti"><span class="td"></span>Trade Theory</span>
+    <span class="ti"><span class="td"></span>Game Theory</span>
+    <span class="ti"><span class="td"></span>Fiscal Policy</span>
+    <span class="ti"><span class="td"></span>Market Failures</span>
+    <span class="ti"><span class="td"></span>Inequality</span>
+    <span class="ti"><span class="td"></span>Supply & Demand</span>
+    <span class="ti"><span class="td"></span>Labour Markets</span>
+    <span class="ti"><span class="td"></span>Monetary Policy</span>
+    <span class="ti"><span class="td"></span>Behavioural Economics</span>
+    <span class="ti"><span class="td"></span>Housing Markets</span>
+    <span class="ti"><span class="td"></span>Trade Theory</span>
+    <span class="ti"><span class="td"></span>Game Theory</span>
+    <span class="ti"><span class="td"></span>Fiscal Policy</span>
+    <span class="ti"><span class="td"></span>Market Failures</span>
+    <span class="ti"><span class="td"></span>Inequality</span>
+  </div>
+</div>
+
+<!-- ─── FEATURED ─── -->
+<section id="latest">
+  <div class="wrap">
+    <div class="sh rv"><div><p class="sk">Featured</p><h2 class="st">Recent Issues</h2></div><a href="#" class="sl">Full archive <span class="la">→</span></a></div>
+    <div class="fg rv">
+
+      <article class="ac big" onclick="openM('m1')">
+        <div>
+          <span class="atag red">Housing Economics</span>
+          <h2 class="atitle">Why Your Rent Goes Up Even When No One's Moving In</h2>
+          <p class="aexc">Vacancy rates are up. Listings are up. Yet rents keep climbing. The answer sits at the intersection of supply curve elasticity, zoning law, and the peculiar way landlords set prices in a market where no one is really competing on price at all.</p>
+          <div class="ameta"><span>Mar 10, 2026</span><span class="dot"></span><span class="rt">9 min read</span><span class="dot"></span><span>Issue 01</span></div>
+        </div>
+        <div>
+          <div class="mini-chart">
+            <div class="mb" style="height:28%"></div><div class="mb" style="height:40%"></div>
+            <div class="mb hi" style="height:55%"></div><div class="mb" style="height:48%"></div>
+            <div class="mb hi" style="height:72%"></div><div class="mb" style="height:63%"></div>
+            <div class="mb hi" style="height:88%"></div><div class="mb" style="height:80%"></div>
+          </div>
+          <p class="chart-cap">Australian median rent index, 2019–2026. The line keeps going. The supply argument keeps failing.</p>
+        </div>
+      </article>
+
+      <article class="ac" onclick="openM('m2')">
+        <span class="anum">02</span>
+        <span class="atag teal">Behavioural Economics</span>
+        <h3 class="atitle">The Trick Supermarkets Play That You Fall For Every Single Week</h3>
+        <p class="aexc">Loss aversion, anchoring, and the endowment effect — weaponised in every aisle, every time. You know it's happening. You do it anyway.</p>
+        <div class="ameta"><span>Mar 3, 2026</span><span class="dot"></span><span class="rt">6 min</span></div>
+      </article>
+
+      <article class="ac" onclick="openM('m3')">
+        <span class="anum">03</span>
+        <span class="atag amber">Labour Markets</span>
+        <h3 class="atitle">What Your Boss Knows About You That You Don't Know About Them</h3>
+        <p class="aexc">Information asymmetry, monopsony power, and why the job market is a lot less like a two-way negotiation and a lot more like a one-sided auction.</p>
+        <div class="ameta"><span>Feb 24, 2026</span><span class="dot"></span><span class="rt">7 min</span></div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<!-- ─── QUOTE ─── -->
+<div class="qband">
+  <div class="qi">
+    <p class="qtext" id="qt">"An economist is someone who, when they see something working in practice, wonders if it could possibly work in theory."</p>
+    <p class="qattr">— Often attributed to <span>various economists who would deny it</span></p>
+  </div>
+</div>
+
+<!-- ─── ARCHIVE ─── -->
+<section id="archive">
+  <div class="wrap">
+    <div class="sh rv"><div><p class="sk">Archive</p><h2 class="st">All Issues</h2></div></div>
+    <div class="frow rv">
+      <button class="fb on" onclick="filt(this,'all')">Everything</button>
+      <button class="fb" onclick="filt(this,'macro')">Macro</button>
+      <button class="fb" onclick="filt(this,'micro')">Micro</button>
+      <button class="fb" onclick="filt(this,'behavioural')">Behavioural</button>
+      <button class="fb" onclick="filt(this,'housing')">Housing</button>
+      <button class="fb" onclick="filt(this,'labour')">Labour</button>
+      <button class="fb" onclick="filt(this,'trade')">Trade</button>
+      <button class="fb" onclick="filt(this,'policy')">Policy</button>
+    </div>
+    <div class="alist rv">
+      <div class="li" data-cat="macro" onclick="openM('m4')"><div class="ln">04</div><div><p class="ltag">Monetary Policy</p><h3 class="ltitle">The RBA Sets a Number. Your Mortgage Pays for It Six Months Later.</h3><p class="lexc">How one interest rate decision in Martin Place travels through banks, brokers, businesses, and eventually lands in your grocery bill.</p></div><div class="ldate">17 Feb<br>2026</div></div>
+
+      <div class="li" data-cat="trade" onclick="openM('m5')"><div class="ln">05</div><div><p class="ltag">Trade Theory</p><h3 class="ltitle">Your Phone Was Built in Seven Countries. Here's Why That's Mostly Good.</h3><p class="lexc">Comparative advantage, global value chains, and why Ricardo's 1817 insight still explains the contents of your pocket.</p></div><div class="ldate">10 Feb<br>2026</div></div>
+
+      <div class="li" data-cat="behavioural" onclick="openM('m6')"><div class="ln">06</div><div><p class="ltag">Behavioural Economics</p><h3 class="ltitle">The Sunk Cost Is Already Gone. Your Brain Didn't Get the Memo.</h3><p class="lexc">Why we finish bad films, stay in failing projects, and sit through conferences we hate — and what the economics of decision-making says about how to stop.</p></div><div class="ldate">3 Feb<br>2026</div></div>
+
+      <div class="li" data-cat="micro" onclick="openM('m7')"><div class="ln">07</div><div><p class="ltag">Microeconomics</p><h3 class="ltitle">Why the Same Flight Costs Five Different Prices for Five Different People</h3><p class="lexc">Third-degree price discrimination, willingness to pay, and the surprisingly elegant logic behind the fact that the person next to you paid half what you did.</p></div><div class="ldate">27 Jan<br>2026</div></div>
+
+      <div class="li" data-cat="policy" onclick="openM('m8')"><div class="ln">08</div><div><p class="ltag">Fiscal Policy</p><h3 class="ltitle">The Multiplier: When $1 of Government Spending Becomes $1.80</h3><p class="lexc">Keynes' most powerful — and most disputed — idea, explained from first principles and tested against the real-world data that complicates the theory.</p></div><div class="ldate">20 Jan<br>2026</div></div>
+
+      <div class="li" data-cat="housing" onclick="openM('m9')"><div class="ln">09</div><div><p class="ltag">Housing &amp; Tax Policy</p><h3 class="ltitle">Negative Gearing: The Policy That Benefits Landlords and Costs Everyone Else</h3><p class="lexc">Australia's most politically untouchable tax concession, explained through incidence theory, capital allocation, and a housing market that increasingly doesn't make sense.</p></div><div class="ldate">13 Jan<br>2026</div></div>
+
+      <div class="li" data-cat="macro" onclick="openM('m10')"><div class="ln">10</div><div><p class="ltag">Macroeconomics</p><h3 class="ltitle">Inflation Isn't Rising Prices. It's Falling Money. The Difference Matters.</h3><p class="lexc">Reframing the thing everyone talks about and almost no one explains correctly — and why the distinction changes how you think about what governments should do about it.</p></div><div class="ldate">6 Jan<br>2026</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── ABOUT ─── -->
+<div class="about" id="about">
+  <div class="wrap">
+    <div class="abt-grid rv">
+      <div class="abt-body">
+        <p class="abt-label">About The Margin</p>
+        <h2 class="abt-h">Economics happens<br>everywhere. We just<br><em>write it down.</em></h2>
+        <p>Every time you buy a coffee, pay rent, get a pay rise, or vote for a tax policy, you're making economic decisions — whether you know it or not. The Margin exists to show you the economics already embedded in your everyday life.</p>
+        <p>We take one real-world phenomenon per week and apply the tools economists use — supply and demand, incentives, game theory, behavioural nudges — to explain why things are the way they are. No jargon without explanation. No model without a real-world example. No conclusion without evidence.</p>
+        <p>Written for international students, curious professionals, and anyone who ever wondered why their rent keeps going up even though they're told there's a housing shortage.</p>
+      </div>
+      <div>
+        <div class="stat-grid">
+          <div class="sc"><div class="sn" data-target="1240">0</div><div class="sl2">Subscribers</div></div>
+          <div class="sc"><div class="sn" data-target="10">0</div><div class="sl2">Issues</div></div>
+          <div class="sc"><div class="sn" data-target="7">0</div><div class="sl2">Topics</div></div>
+          <div class="sc"><div class="sn">7<small style="font-size:1.1rem;font-style:normal;color:var(--red)">min</small></div><div class="sl2">Avg. Read</div></div>
+        </div>
+        <div class="abt-quote">"Economics is not a spectator sport. The price you pay, the job you take, the government you elect — you're playing the game whether you read the rulebook or not. We wrote the annotations."</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── NEWSLETTER ─── -->
+<div class="nl" id="newsletter">
+  <div class="nli">
+    <span class="sk">Free Weekly Newsletter</span>
+    <h2>One idea.<br>Every week.<br><em>Actually useful.</em></h2>
+    <p>No jargon walls. No abstract models with nothing attached to them. Just one economics concept, one real situation it explains, and one thing you'll never look at the same way again.</p>
+    <div class="nlrow">
+      <input type="email" placeholder="your@email.com" id="e2">
+      <button onclick="sub('e2',this)">Subscribe free</button>
+    </div>
+    <p class="nl-note">Free forever · Unsubscribe anytime · No sponsored content</p>
+  </div>
+</div>
+
+<!-- ─── FOOTER ─── -->
+<footer>
+  <div class="wrap">
+    <div class="ftt">
+      <div class="fb-brand"><div class="logo"><div class="logo-bar"></div>The Margin</div><p>Economics in the everyday world. One real idea, one real explanation, every week. Free to read, written to actually help.</p></div>
+      <div class="fc"><h4>Read</h4><ul><li><a href="#">Latest Issue</a></li><li><a href="#">Full Archive</a></li><li><a href="#">Housing</a></li><li><a href="#">Behavioural</a></li></ul></div>
+      <div class="fc"><h4>Topics</h4><ul><li><a href="#">Monetary Policy</a></li><li><a href="#">Labour Markets</a></li><li><a href="#">Trade Theory</a></li><li><a href="#">Fiscal Policy</a></li></ul></div>
+      <div class="fc"><h4>Connect</h4><ul><li><a href="#">About</a></li><li><a href="#">Twitter / X</a></li><li><a href="#">LinkedIn</a></li><li><a href="#">Contact</a></li></ul></div>
+    </div>
+    <div class="fb-bot"><p>© 2026 The Margin · Sydney, Australia</p><p><a href="#">Back to top ↑</a></p></div>
+  </div>
+</footer>
+
+<!-- ─── OVERLAY ─── -->
+<div class="ov" id="ov" onclick="closeM()"></div>
+
+<!-- ─── MODALS ─── -->
+<div class="modal" id="m1"><div class="mh"><button class="mx" onclick="closeM()">✕</button><p class="mtag">Housing Economics · 9 min read · Issue 01</p><h2 class="mtitle">Why Your Rent Goes Up Even When No One's Moving In</h2><div class="mmeta"><span>10 March 2026</span></div></div><div class="mb2">
+<p>Here is a thing that is not supposed to happen: vacancy rates rise — meaning more empty rental properties — and rents go up anyway. It happened across Sydney and Melbourne in 2023 and 2024. It confused a lot of people and was explained away with vague gestures toward "the market." But the market was doing something very specific and very explainable.</p>
+<div class="pull">A market where no one competes on price isn't malfunctioning. It's functioning perfectly — just not for you.</div>
+<p>The standard supply-and-demand story says this: more supply → lower prices. But that model assumes a <strong>competitive market</strong>, meaning sellers are price-takers who must undercut each other to win customers. In the rental market, most landlords are not competing. They are waiting.</p>
+<p>This is because rental housing is a <em>thin market</em> — there are relatively few buyers for each specific product (a two-bedroom flat in Newtown with street parking and a dishwasher). This gives individual landlords enough market power to hold price, absorb vacancy for a few months, and wait for a tenant willing to pay the asking rent rather than drop the price. When landlords collectively do this, the observed vacancy rate and the observed rent level disconnect from each other — and you get the counterintuitive result of rising rents despite rising vacancies.</p>
+<p>Zoning compounds this. When new supply is constrained by minimum lot sizes, height limits, and council objection rights, supply doesn't respond to demand signals in anything like real time. By the time a new apartment block is approved, built, and occupied, the demand condition that justified it may have shifted — but the structural scarcity that created pricing power hasn't.</p>
+<p>The policy implication isn't just "build more." It's <strong>build more, faster, in the right places, and remove the coordination failures that allow landlords to hold price during vacancy.</strong> The first is hard. The second is politically nearly impossible. The third has never seriously been attempted in Australia.</p>
+<p><em>Next week: why the people who most need to move to find better-paying jobs are often the ones who can least afford to. The economics of geographic mobility and what it means for the labour market.</em></p>
+</div></div>
+
+<div class="modal" id="m2"><div class="mh"><button class="mx" onclick="closeM()">✕</button><p class="mtag">Behavioural Economics · 6 min read · Issue 02</p><h2 class="mtitle">The Trick Supermarkets Play That You Fall For Every Single Week</h2><div class="mmeta"><span>3 March 2026</span></div></div><div class="mb2">
+<p>You know exactly what supermarkets are doing. You've read the articles. You know "Was $8, Now $5" means almost nothing without knowing whether $8 was ever the real price. You know the two-for-one deal is designed to make you buy two things when you only needed one. You do it anyway. Why?</p>
+<div class="pull">Knowing a cognitive bias exists offers almost no protection against it. The brain exploits the shortcut before the rational mind gets to the meeting.</div>
+<p>The anchoring effect: the moment you see a "Was" price, your brain has accepted it as a reference point. All subsequent valuations are made relative to that anchor, not relative to what the item is actually worth to you. This is not a weakness in stupid people — it affects everyone, including economists who have studied it for decades and know exactly what is happening.</p>
+<p>The endowment effect compounds this in multi-buy offers. "Buy 3 for $10" — you only needed one, but the moment you place two extra items in your basket, they feel like yours. Taking them out feels like a loss. And losses, as Kahneman and Tversky established, feel roughly twice as bad as equivalent gains feel good. You lose $3 of unnecessary spending to avoid the psychological pain of the "loss" of items you didn't own 90 seconds ago.</p>
+<p>The practical exit from this, to the extent one exists, is to shop with a list and a per-item price cap you set before you enter the store. But the store layout, the promotional placement, and the sensory environment of the supermarket are all designed to make deliberate decision-making harder. The fight is not fair, and "just being rational" is not a real strategy.</p>
+</div></div>
+
+<div class="modal" id="m3"><div class="mh"><button class="mx" onclick="closeM()">✕</button><p class="mtag">Labour Markets · 7 min read · Issue 03</p><h2 class="mtitle">What Your Boss Knows About You That You Don't Know About Them</h2><div class="mmeta"><span>24 February 2026</span></div></div><div class="mb2">
+<p>The job market is frequently described as a two-sided negotiation: employers have jobs, workers have labour, and they meet somewhere in the middle at a wage that reflects the value of what the worker produces. This description is approximately true in aggregate and quite wrong in almost every individual case.</p>
+<p>The informational asymmetry runs heavily in one direction. Your employer knows what the role pays to others in the organisation. They know what range they budgeted for. They know how many other candidates they are seriously considering. They know how urgently they need to fill the position. You know almost none of this — and every salary negotiation guide that tells you to "know your market rate" is giving you partial information at best.</p>
+<div class="pull">You are negotiating from a position of structured ignorance. They designed the structure.</div>
+<p><strong>Monopsony power</strong> — the labour market equivalent of a monopoly, where one or a small group of employers dominates the market for a type of worker — makes this worse. In regional areas, certain industries, and for workers whose visa or professional credentials limit their mobility, the effective number of employers is small enough that wage competition is weak. Workers cannot credibly threaten to leave because there is, in practice, nowhere to go.</p>
+<p>The policy literature on this is thin relative to the problem's size. Salary transparency laws — requiring employers to publish pay ranges — address one dimension of the information asymmetry. Collective bargaining addresses monopsony power. Neither is a complete solution, but both move the information environment closer to the theoretical equilibrium the market is supposed to deliver.</p>
+</div></div>
+
+<div class="modal" id="m4"><div class="mh"><button class="mx" onclick="closeM()">✕</button><p class="mtag">Monetary Policy · 8 min read · Issue 04</p><h2 class="mtitle">The RBA Sets a Number. Your Mortgage Pays for It Six Months Later.</h2><div class="mmeta"><span>17 February 2026</span></div></div><div class="mb2">
+<p>Every few months, at 2:30pm on a Tuesday, the Reserve Bank of Australia announces a number. A single percentage figure — the cash rate — that does not apply to you directly in any transaction you will ever make. And yet, via a chain of reactions that plays out over 12 to 18 months, it determines whether your mortgage repayment goes up, whether your employer can afford to hire, and whether the coffee you buy in six months will cost more than it does today.</p>
+<p>The transmission mechanism works like this: the RBA adjusts the rate at which commercial banks borrow from each other overnight. Banks immediately adjust their own lending rates. Variable mortgage holders feel it within weeks. Fixed-rate holders feel it when their term expires. Businesses with floating-rate debt feel it immediately — and some of them respond by hiring less, investing less, or passing cost increases on to consumers.</p>
+<div class="pull">The RBA is steering a ship with an 18-month lag between turning the wheel and changing direction. The skill is in anticipating where the rocks will be, not reacting to where they are.</div>
+<p>The hardest part is that monetary policy acts on expectations as much as on costs. If businesses believe the RBA will keep rates high until inflation is clearly contained, they moderate wage demands and price increases pre-emptively. This is why the RBA's communications — the statement accompanying each decision, the Governor's speeches — matter almost as much as the rate decision itself. Forward guidance is monetary policy by another mechanism.</p>
+<p>The critics of the 2022–24 tightening cycle argue the RBA overtightened — that by the time inflation was clearly caused by supply-side shocks (which rate rises cannot fix), the bank was already committed to a path that would cause unnecessary unemployment. Whether they're right is, at this distance, still an open empirical question.</p>
+</div></div>
+
+<div class="modal" id="m5"><div class="mh"><button class="mx" onclick="closeM()">✕</button><p class="mtag">Trade Theory · 6 min read · Issue 05</p><h2 class="mtitle">Your Phone Was Built in Seven Countries. Here's Why That's Mostly Good.</h2><div class="mmeta"><span>10 February 2026</span></div></div><div class="mb2">
+<p>The phone in your pocket was probably designed in California, has a processor fabricated in Taiwan, a display manufactured in South Korea, camera modules from Japan, and was assembled in China or Vietnam. If you unboxed it in Australia, it passed through at least two more countries in transit. No single country could have made the same phone at anywhere near the same price. And this is not an accident — it is the predictable consequence of a 200-year-old economic principle.</p>
+<p>David Ricardo's theory of <strong>comparative advantage</strong> (1817) says: trade is beneficial even when one party is absolutely better at producing everything. What matters is relative efficiency — the opportunity cost of producing one good in terms of the other goods foregone. Each country should specialise in what it gives up the least to make, and trade for the rest.</p>
+<div class="pull">It doesn't matter if one country can make both wine and cloth better than another. What matters is which one they're relatively better at. That's the one they should make.</div>
+<p>The gains from trade, measured in aggregate welfare, are among the most robustly documented findings in all of economics. The distributional consequences are where the politics gets complicated. Trade creates winners and losers within each country — typically, workers in import-competing industries lose, and consumers of those imported goods win. The consumer gains are dispersed; the worker losses are concentrated. This asymmetry explains why trade liberalisation is consistently unpopular in the communities it disrupts, even when economists calculate that total welfare increased.</p>
+<p>The honest synthesis: comparative advantage is real and the gains from trade are real. They also require active policy to distribute those gains, or the political coalition for open trade will eventually collapse — as it visibly has in several advanced economies over the past decade.</p>
+</div></div>
+
+<div class="modal" id="m6"><div class="mh"><button class="mx" onclick="closeM()">✕</button><p class="mtag">Behavioural Economics · 5 min read · Issue 06</p><h2 class="mtitle">The Sunk Cost Is Already Gone. Your Brain Didn't Get the Memo.</h2><div class="mmeta"><span>3 February 2026</span></div></div><div class="mb2">
+<p>You are 40 minutes into a film you actively dislike. You paid $24 for the ticket. Do you leave?</p>
+<p>The rational answer — the one your economics lecturer would give — is yes, immediately. The $24 is a sunk cost: it is gone regardless of what you do next. Your decision to stay or go should be based entirely on the next two hours — whether staying is worth two hours of your time given how bad the film is. The money is irrelevant.</p>
+<div class="pull">Every minute you spend finishing something bad to justify having started it is a minute not spent on something good. The sunk cost is not an asset. It is a trap.</div>
+<p>Almost no one leaves. They stay because leaving feels like "wasting" the ticket price, even though the ticket price is wasted either way. The sunk cost fallacy is the irrational weighing of an irrecoverable past expenditure in a forward-looking decision.</p>
+<p>It scales. Companies keep funding failing product lines because of the R&D already spent. Governments stay in failing wars because of the soldiers already lost. Individuals stay in relationships, jobs, and cities past the point of benefit because of the years already given. The sunk cost exerts a psychological gravity that the rational model says it should have no claim to exert.</p>
+<p>The practical intervention is not "be more rational" — that doesn't work. It is to explicitly and deliberately separate the decision into two questions: (1) what has already been spent and is now gone? and (2) evaluating only what comes next, what should I do? Writing this down, physically, is more effective than trying to hold the separation in your head.</p>
+</div></div>
+
+<div class="modal" id="m7"><div class="mh"><button class="mx" onclick="closeM()">✕</button><p class="mtag">Microeconomics · 6 min read · Issue 07</p><h2 class="mtitle">Why the Same Flight Costs Five Different Prices for Five Different People</h2><div class="mmeta"><span>27 January 2026</span></div></div><div class="mb2">
+<p>At some point you have sat on a plane next to someone, got talking, and discovered they paid substantially less for the same seat, on the same flight, booked around the same time. This is not a malfunction. It is the most efficient pricing system the airline's economists could design, and it is called price discrimination — specifically, third-degree price discrimination.</p>
+<p>The principle: if a seller can identify groups of buyers with different willingness to pay, and if it can prevent low-price buyers from reselling to high-price buyers, it can charge each group differently and extract more total revenue than a single uniform price would allow.</p>
+<div class="pull">The airline doesn't want to charge you what you'd be willing to pay. It wants to charge you everything you'd be willing to pay, and charge the next person everything they'd be willing to pay. The same seat, two different prices, maximum revenue.</div>
+<p>The business traveller books late, has a fixed schedule, and is expensing the ticket — their willingness to pay is high. The leisure traveller booked three months ahead, has flexible dates, and is paying personally — their willingness to pay is lower. The airline doesn't ask which category you're in; it infers it from your booking behaviour, your flexibility on timing, whether you want to check a bag, and whether you'd pay extra to choose your seat.</p>
+<p>Is this fair? Depends on your definition. It expands access — leisure travellers who wouldn't fly at the business rate can still fly. It also means the most price-sensitive customers subsidise lower fares for the least price-sensitive. From a welfare standpoint, price discrimination typically increases total output and total surplus compared to a single price — it's just distributed differently.</p>
+</div></div>
+
+<div class="modal" id="m8"><div class="mh"><button class="mx" onclick="closeM()">✕</button><p class="mtag">Fiscal Policy · 7 min read · Issue 08</p><h2 class="mtitle">The Multiplier: When $1 of Government Spending Becomes $1.80</h2><div class="mmeta"><span>20 January 2026</span></div></div><div class="mb2">
+<p>In 2020, governments around the world wrote some of the largest cheques in peacetime history. Australia's JobKeeper alone cost $89 billion. The economic justification invoked a Keynesian concept that most of the politicians deploying it could not have explained from first principles: the multiplier.</p>
+<p>The idea: if the government spends $1, the recipient of that dollar spends some fraction of it — say, 80 cents. That 80 cents becomes income for someone else, who spends 80% of that, and so on. The total economic activity generated by the original $1 is therefore greater than $1: it is 1/(1 − 0.8) = $5 in the textbook Keynesian model.</p>
+<div class="pull">Government spending doesn't just move money around. In the right conditions, it creates new activity — spending that wouldn't have occurred in the private sector's absence.</div>
+<p>The empirical multiplier is rarely $5. It is typically somewhere between 0.5 and 2, depending heavily on context: it is higher in recessions (when private demand has collapsed and there is spare capacity), lower in booms (when public spending crowds out private investment by raising interest rates). It is higher for direct spending and transfers to low-income households (who spend a larger fraction of their income), lower for tax cuts to high earners (who save more).</p>
+<p>The lesson is not "government spending always works" or "government spending never works." It is that the multiplier is real, variable, and context-dependent — and that politicians who invoke it without knowing its conditions are approximately as dangerous as those who dismiss it entirely.</p>
+</div></div>
+
+<div class="modal" id="m9"><div class="mh"><button class="mx" onclick="closeM()">✕</button><p class="mtag">Housing & Tax Policy · 8 min read · Issue 09</p><h2 class="mtitle">Negative Gearing: The Policy That Benefits Landlords and Costs Everyone Else</h2><div class="mmeta"><span>13 January 2026</span></div></div><div class="mb2">
+<p>Negative gearing allows property investors to deduct rental losses from their taxable income. If you earn $140,000 in salary and your investment property runs at a $20,000 annual loss, you pay income tax on $120,000. The government — via foregone tax revenue — is effectively subsidising your loss.</p>
+<p>The stated rationale is supply-side: by making property investment more attractive, negative gearing encourages the construction of new rental housing, which keeps rents lower than they would otherwise be. This argument requires, among other things, that the investment being subsidised is in new construction rather than existing stock. In practice, the overwhelming majority of negatively geared purchases in Australia are of existing dwellings, which adds nothing to supply.</p>
+<div class="pull">A subsidy that goes primarily to existing asset holders, does little to increase supply, and is concentrated among high-income earners is not obviously a housing policy. It is a wealth transfer dressed as one.</div>
+<p>The incidence analysis is sharp. The benefit accrues predominantly to Australians in the top two income quintiles — those with enough salary to make the tax deduction valuable and enough capital to hold a loss-making investment. First-home buyers, renters, and lower-income households gain nothing directly and face a market where investor demand — subsidised by the taxpayer — competes with them for the same housing stock.</p>
+<p>This is not an argument that negative gearing should be abolished tomorrow. The housing market's deep reliance on investor demand means removal would require careful sequencing. It is an argument that the policy's distributional consequences should be named honestly, rather than defended as if they were accidental.</p>
+</div></div>
+
+<div class="modal" id="m10"><div class="mh"><button class="mx" onclick="closeM()">✕</button><p class="mtag">Macroeconomics · 7 min read · Issue 10</p><h2 class="mtitle">Inflation Isn't Rising Prices. It's Falling Money. The Difference Matters.</h2><div class="mmeta"><span>6 January 2026</span></div></div><div class="mb2">
+<p>When prices rise, the instinct is to look at the things getting more expensive — fuel, rent, groceries — and assign blame accordingly: OPEC, landlords, supermarket corporations. The economics framing is different and more clarifying: inflation is primarily a story about the value of money, not the price of things.</p>
+<p>When the money supply expands faster than the supply of goods and services, each unit of currency buys less. Prices don't go up so much as money goes down. The difference matters for policy: if inflation is caused by supply shocks (droughts, wars, shipping disruptions), raising interest rates — which reduces demand — will cause unemployment without fixing the underlying supply problem. If inflation is caused by excess money creation, rate rises attack the actual cause.</p>
+<div class="pull">You can raise the price of borrowing all you like. It won't make it rain in wheat-growing regions or undo a shipping container shortage. Monetary policy has limits, and admitting them is the beginning of good policy.</div>
+<p>The 2021–23 Australian inflation episode was visibly mixed: some supply-side component (post-COVID supply chain disruption), some demand-side component (fiscal stimulus combined with low rates). The RBA treated it primarily as a demand problem and raised rates aggressively. Whether this was the right call — or whether it caused more unemployment than the supply-side component warranted — is the serious economic debate most political commentary about "the cost of living crisis" quietly avoided.</p>
+<p>The reframing has practical consequences. If your wages are rising at 4% and inflation is 4%, you are not better off. Your wage in real terms is flat. The number on your payslip grew. The money in your pocket didn't. That distinction — nominal vs real — is the single most important concept in macroeconomics, and it is almost never explained in news coverage of either inflation or wage growth.</p>
+</div></div>
+
+<script>
+// Cursor
+const C=document.getElementById('c'),CR=document.getElementById('cr');
+let mx=0,my=0,hx=0,hy=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;C.style.left=mx+'px';C.style.top=my+'px';});
+(function loop(){hx+=(mx-hx)*.11;hy+=(my-hy)*.11;CR.style.left=hx+'px';CR.style.top=hy+'px';requestAnimationFrame(loop);})();
+document.querySelectorAll('a,button,.ac,.li').forEach(el=>{
+  el.addEventListener('mouseenter',()=>document.body.classList.add('h'));
+  el.addEventListener('mouseleave',()=>document.body.classList.remove('h'));
+});
+
+// Scroll
+window.addEventListener('scroll',()=>{
+  const d=document.documentElement;
+  document.getElementById('rp').style.width=(d.scrollTop/(d.scrollHeight-d.clientHeight)*100)+'%';
+  document.getElementById('nav').classList.toggle('s',d.scrollTop>30);
+});
+
+// Reveal
+const ro=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('v');}),{threshold:.08});
+document.querySelectorAll('.rv').forEach(el=>ro.observe(el));
+
+// Quote
+const qo=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('v');}),{threshold:.5});
+qo.observe(document.getElementById('qt'));
+
+// Counters
+const co=new IntersectionObserver(es=>{
+  es.forEach(e=>{
+    if(e.isIntersecting){
+      const t=+e.target.dataset.target,dur=1200,s=Date.now();
+      (function tick(){const p=Math.min((Date.now()-s)/dur,1),ease=1-Math.pow(1-p,3);e.target.textContent=Math.round(ease*t).toLocaleString();if(p<1)requestAnimationFrame(tick);})();
+      co.unobserve(e.target);
+    }
+  });
+},{threshold:.5});
+document.querySelectorAll('[data-target]').forEach(el=>co.observe(el));
+
+// Filter
+function filt(btn,cat){
+  document.querySelectorAll('.fb').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  document.querySelectorAll('.li').forEach(li=>{
+    const show=cat==='all'||li.dataset.cat===cat;
+    li.style.opacity=show?'1':'0.15';
+    li.style.pointerEvents=show?'auto':'none';
+    li.style.transition='opacity .3s';
+  });
+}
+
+// Modal
+function openM(id){document.getElementById('ov').classList.add('open');document.getElementById(id).classList.add('open');document.body.style.overflow='hidden';}
+function closeM(){document.querySelectorAll('.modal.open').forEach(m=>m.classList.remove('open'));document.getElementById('ov').classList.remove('open');document.body.style.overflow='';}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeM();});
+
+// Subscribe
+function sub(id,btn){
+  const inp=document.getElementById(id);
+  if(inp.value.includes('@')&&inp.value.includes('.')){
+    const o=btn.textContent;btn.textContent='✓ You\'re in';btn.style.background='var(--teal)';inp.value='';inp.placeholder='Welcome!';
+    setTimeout(()=>{btn.textContent=o;btn.style.background='';inp.placeholder='your@email.com';},3500);
+  } else {
+    inp.style.borderColor='var(--red)';inp.value='';inp.placeholder='Enter a valid email';
+    setTimeout(()=>{inp.style.borderColor='';inp.placeholder='your@email.com';},2000);
+  }
+}
+</script>
+</body>
+</html>
